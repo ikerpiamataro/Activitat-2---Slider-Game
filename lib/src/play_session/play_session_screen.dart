@@ -20,6 +20,7 @@ import '../level_selection/levels.dart';
 import '../player_progress/player_progress.dart';
 import '../style/confetti.dart';
 import '../style/palette.dart';
+import 'dart:math';
 
 class PlaySessionScreen extends StatefulWidget {
   final GameLevel level;
@@ -41,6 +42,12 @@ class _PlaySessionScreenState extends State<PlaySessionScreen> {
 
   late DateTime _startOfPlay;
 
+  late final int _goal = widget.level.number == 4
+      ? Random().nextInt(91) + 5 // 5 to 95
+      : widget.level.difficulty;
+
+  int? _points;
+
   @override
   Widget build(BuildContext context) {
     final palette = context.watch<Palette>();
@@ -49,7 +56,7 @@ class _PlaySessionScreenState extends State<PlaySessionScreen> {
       providers: [
         ChangeNotifierProvider(
           create: (context) => LevelState(
-            goal: widget.level.difficulty,
+            goal: _goal,
             onWin: _playerWon,
           ),
         ),
@@ -76,7 +83,7 @@ class _PlaySessionScreenState extends State<PlaySessionScreen> {
                       ),
                     ),
                     const Spacer(),
-                    Text('Drag the slider to ${widget.level.difficulty}%'
+                    Text('Drag the slider to $_goal%'
                         ' or above!'),
                     Consumer<LevelState>(
                       builder: (context, levelState, child) => Slider(
@@ -85,9 +92,21 @@ class _PlaySessionScreenState extends State<PlaySessionScreen> {
                         value: levelState.progress / 100,
                         onChanged: (value) =>
                             levelState.setProgress((value * 100).round()),
-                        onChangeEnd: (value) => levelState.evaluate(),
+                        onChangeEnd: (value) {
+                          setState(() {
+                            _points = max(
+                                0, 100 - (levelState.progress - _goal).abs());
+                          });
+                          if (levelState.progress < _goal) {
+                            context
+                                .read<AudioController>()
+                                .playSfx(SfxType.miss);
+                          }
+                          levelState.evaluate();
+                        },
                       ),
                     ),
+                    if (_points != null) Text('Score: $_points / 100'),
                     const Spacer(),
                     Padding(
                       padding: const EdgeInsets.all(8.0),
@@ -139,7 +158,7 @@ class _PlaySessionScreenState extends State<PlaySessionScreen> {
 
     final score = Score(
       widget.level.number,
-      widget.level.difficulty,
+      _points ?? 0,
       DateTime.now().difference(_startOfPlay),
     );
 
@@ -155,7 +174,8 @@ class _PlaySessionScreenState extends State<PlaySessionScreen> {
     });
 
     final audioController = context.read<AudioController>();
-    audioController.playSfx(SfxType.congrats);
+    audioController
+        .playSfx((_points ?? 0) >= 97 ? SfxType.perfect : SfxType.congrats);
 
     final gamesServicesController = context.read<GamesServicesController?>();
     if (gamesServicesController != null) {

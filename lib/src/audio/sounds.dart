@@ -43,8 +43,14 @@ List<String> soundTypeToFilename(SfxType type) {
       return const [
         'swishswish1.mp3',
       ];
+    case SfxType.perfect:
+      return const ['perfect.mp3'];
+    case SfxType.miss:
+      return const ['miss.mp3'];
   }
 }
+
+//TODO AFEGIR perfect.mp3 i miss.mp3
 
 /// Allows control over loudness of different SFX types.
 double soundTypeToVolume(SfxType type) {
@@ -57,6 +63,8 @@ double soundTypeToVolume(SfxType type) {
     case SfxType.congrats:
     case SfxType.erase:
     case SfxType.swishSwish:
+    case SfxType.perfect:
+    case SfxType.miss:
       return 1.0;
   }
 }
@@ -68,4 +76,6 @@ enum SfxType {
   congrats,
   erase,
   swishSwish,
+  perfect,
+  miss,
 }

@@ -22,6 +22,10 @@ const gameLevels = [
     achievementIdIOS: 'finished',
     achievementIdAndroid: 'CdfIhE96aspNWLGSQg',
   ),
+  GameLevel(
+    number: 4,
+    difficulty: 0,
+  ),
 ];
 
 class GameLevel {
